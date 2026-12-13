@@ -1,0 +1,48 @@
+name: Build AI File Manager APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Arrange Android project folders
+        run: |
+          mkdir -p app/src/main/java/com/aifilemanager/app
+          mkdir -p app/src/main/res/layout
+          mkdir -p app/src/main/res/values
+          mv app_build.gradle.kts app/build.gradle.kts
+          mv AndroidManifest.xml app/src/main/AndroidManifest.xml
+          mv strings.xml app/src/main/res/values/strings.xml
+          mv activity_main.xml app/src/main/res/layout/activity_main.xml
+          mv item_file.xml app/src/main/res/layout/item_file.xml
+          mv activity_file_reader.xml app/src/main/res/layout/activity_file_reader.xml
+          mv MainActivity.kt app/src/main/java/com/aifilemanager/app/MainActivity.kt
+          mv FileReaderActivity.kt app/src/main/java/com/aifilemanager/app/FileReaderActivity.kt
+          mv GeminiHelper.kt app/src/main/java/com/aifilemanager/app/GeminiHelper.kt
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Debug APK
+        run: gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-file-manager-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
